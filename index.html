@@ -38,6 +38,7 @@ article.soldier{box-shadow:0 0 0 1px #9a5f38}.soldier .crest p{color:#e0a070}
 article strong small{display:block}
 .abyss{display:inline-block;margin:6px 0;padding:2px 12px;border:1px solid;border-radius:20px;font-size:.85rem;font-weight:600}
 .abyss.top{color:#ff8a8a;box-shadow:0 0 10px #ff8a8a88}.abyss.officer{color:#c9a4ff}.abyss.grunt{color:#8fc7ff}.abyss.trainee{color:var(--mute)}
+.growth{font-size:.85rem;margin:0 0 8px}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Guides</h2>
@@ -47,7 +48,7 @@ article strong small{display:block}
 <h2>Members</h2>
 <input id="q" placeholder="Search name" aria-label="Search name">
 <select id="cls" aria-label="Class"><option value="">All classes</option></select>
-<select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="rank">Rank</option><option value="abyss">Abyss rank</option><option value="name">Name</option></select>
+<select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="rank">Rank</option><option value="abyss">Abyss rank</option><option value="growth">Weekly growth</option><option value="name">Name</option></select>
 <div id="rows"></div>
 <p>Data from <a href="https://kisk.app" target="_blank" rel="noopener">kisk.app</a></p>
 </main>
@@ -126,6 +127,14 @@ function abyssBadge(m) {
   badge.className = "abyss " + (i < 4 ? "top" : i < 9 ? "officer" : i < 18 ? "grunt" : "trainee");
   return badge;
 }
+// "▲ 4,200 combat power" style line for the weekly change
+function weekly(value, label) {
+  if (value === "" || isNaN(value)) return "";
+  const n = Number(value), line = el("p", `${n > 0 ? "▲" : n < 0 ? "▼" : "•"} ${Math.abs(n).toLocaleString()} ${label} this week`);
+  line.className = "growth";
+  line.style.color = n > 0 ? "#7fd67f" : n < 0 ? "#ff7a6b" : "var(--mute)";
+  return line;
+}
 function rankOrder(m) {
   const i = ["high commander", "elite officer", "soldier"].indexOf(m.rank.toLowerCase());
   return i < 0 ? 3 : i;
@@ -155,6 +164,7 @@ function draw() {
       const by = $("sort").value;
       if (by === "name") return a.name.localeCompare(b.name);
       const first = by === "rank" ? rankOrder(a) - rankOrder(b) : by === "abyss" ? abyssOrder(a) - abyssOrder(b) : 0;
+      if (by === "growth") return (Number(b.growth) || 0) - (Number(a.growth) || 0);
       return first || b.cp - a.cp;
     });
   $("rows").replaceChildren(...list.map(m => {
@@ -167,7 +177,7 @@ function draw() {
     crest.className = "crest";
     if (tier) { card.className = tier; crest.innerHTML = wreath(rankOrder(m)); }
     crest.append(el("p", m.rank), el("h3", m.name));
-    card.append(crest, el("p", m.cls), abyssBadge(m), cp, links);
+    card.append(crest, el("p", m.cls), abyssBadge(m), cp, weekly(m.growth, "combat power"), weekly(m.climbed, "Abyss ranks"), links);
     card.insertAdjacentHTML("afterbegin", emblem(m.cls));
     if (CLASSES.includes(m.cls)) {
       // Uses your own image (for example cleric.png) if you've uploaded one
@@ -193,9 +203,11 @@ async function load() {
   } catch { $("stats").textContent = "Couldn’t load the roster. Check the sheet’s CSV link, then reload."; return; }
   const table = parseCSV(text);
   const abyssColumn = table[0].findIndex(h => h.trim().toLowerCase() === "abyss rank");
+  const column = title => table[0].findIndex(h => h.trim().toLowerCase() === title);
+  const growthColumn = column("cp growth"), climbColumn = column("ranks climbed");
   members = table.slice(1).filter(r => r[0] && r[0].trim()).map(r => {
     const [name, rank = "", cls = "", cp = "", ql = "", kisk = ""] = r.map(s => s.trim());
-    return { name, rank, cls, cp: Number(cp.replace(/[^\d]/g, "")), ql, kisk, abyss: (r[abyssColumn] || "").trim() };
+    return { name, rank, cls, cp: Number(cp.replace(/[^\d]/g, "")), ql, kisk, abyss: (r[abyssColumn] || "").trim(), growth: (r[growthColumn] || "").replace(/,/g, "").trim(), climbed: (r[climbColumn] || "").trim() };
   });
   const avg = members.length ? Math.round(members.reduce((s, m) => s + m.cp, 0) / members.length) : 0;
   $("stats").textContent = `${note}${members.length} of 128 places filled. Average combat power: ${avg.toLocaleString()}.`;
