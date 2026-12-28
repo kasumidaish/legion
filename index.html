@@ -39,9 +39,11 @@ article strong small{display:block}
 .abyss{display:inline-block;margin:6px 0;padding:2px 12px;border:1px solid;border-radius:20px;font-size:.85rem;font-weight:600}
 .abyss.top{color:#ff8a8a;box-shadow:0 0 10px #ff8a8a88}.abyss.officer{color:#c9a4ff}.abyss.grunt{color:#8fc7ff}.abyss.trainee{color:var(--mute)}
 .growth{font-size:.85rem;margin:0 0 8px}
-#guides a,#useful a{display:block;width:fit-content;margin-bottom:6px}
+#fame a,#guides a,#useful a{display:block;width:fit-content;margin-bottom:6px}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
+<h2>Hall of Fame</h2>
+<div id="fame"></div>
 <h2>Guides</h2>
 <div id="guides"></div>
 <h2>Useful links</h2>
@@ -64,6 +66,9 @@ const CONFIG = {
     ["Join our Discord", "https://discord.gg/E85vfksDe"]
     // To add raid signups, put a comma after the line above, then add:
     // ["Raid signups", "your Discord channel link"]
+  ],
+  hallOfFame: [
+    ["First Legion clear: Ludra (Normal)", "ludra-normal.jpg"]
   ],
   usefulLinks: [
     ["Arcana Optimizer", "https://aion2lab.dev/arcana-optimizer"],
@@ -203,6 +208,7 @@ function draw() {
 async function load() {
   document.title = $("name").textContent = CONFIG.legionName;
   CONFIG.links.forEach(l => $("links").append(link(...l)));
+  CONFIG.hallOfFame.forEach(f => $("fame").append(link(...f)));
   CONFIG.guides.forEach(g => $("guides").append(link(...g)));
   CONFIG.usefulLinks.forEach(u => $("useful").append(link(...u)));
   CLASSES.forEach(c => $("cls").append(el("option", c)));
