@@ -20,6 +20,13 @@ input,select{font:inherit;padding:8px 12px;background:var(--card);color:var(--in
 article{background:var(--card);border-radius:4px 28px;padding:18px;border-top:4px solid var(--c,var(--line))}
 article h3{font-size:1.3rem;overflow-wrap:anywhere}article p{margin:2px 0;color:var(--mute)}
 article strong{display:block;font:400 2rem Marcellus,serif;margin:10px 0}article strong small{font:.9rem Figtree,sans-serif;color:var(--mute)}
+article{text-align:center}
+.crest{position:relative;height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.crest svg{position:absolute;inset:0;width:100%;height:100%}
+.crest p,.crest h3{position:relative;max-width:68%;line-height:1.25}
+.crest p{font-size:.85rem}
+article.high{box-shadow:0 0 0 1px #f3c766,0 0 22px #f3c76666}.high .crest p{color:#f3c766;font-weight:600}
+article.elite{box-shadow:0 0 0 1px #c9d3e6,0 0 14px #c9d3e655}.elite .crest p{color:#dbe3f3;font-weight:600}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Guides</h2>
@@ -27,7 +34,7 @@ article strong{display:block;font:400 2rem Marcellus,serif;margin:10px 0}article
 <h2>Members</h2>
 <input id="q" placeholder="Search name" aria-label="Search name">
 <select id="cls" aria-label="Class"><option value="">All classes</option></select>
-<select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="name">Name</option></select>
+<select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="rank">Rank</option><option value="name">Name</option></select>
 <div id="rows"></div>
 </main>
 <script>
@@ -46,14 +53,14 @@ const CONFIG = {
 };
 // ==========================
 const SAMPLE = `Name,Rank,Class,Combat Power,QuestLog,Kisk
-Example Templar,Member,Templar,0,,
-Example Gladiator,Member,Gladiator,0,,
-Example Assassin,Member,Assassin,0,,
-Example Ranger,Member,Ranger,0,,
-Example Sorcerer,Member,Sorcerer,0,,
-Example Spiritmaster,Member,Spiritmaster,0,,
-Example Cleric,Member,Cleric,0,,
-Example Chanter,Member,Chanter,0,,`;
+Example Templar,High Commander,Templar,0,,
+Example Gladiator,Elite Officer,Gladiator,0,,
+Example Assassin,Soldier,Assassin,0,,
+Example Ranger,Soldier,Ranger,0,,
+Example Sorcerer,Soldier,Sorcerer,0,,
+Example Spiritmaster,Soldier,Spiritmaster,0,,
+Example Cleric,Soldier,Cleric,0,,
+Example Chanter,Soldier,Chanter,0,,`;
 const CLASSES = ["Templar","Gladiator","Assassin","Ranger","Sorcerer","Spiritmaster","Cleric","Chanter","Brawler"];
 const COLORS = ["#6fa8ff","#ff7a6b","#c58bff","#7fd67f","#ff9d4d","#4fd6c4","#fff0a0","#f08cc0","#c9a27e"];
 const $ = id => document.getElementById(id);
@@ -73,17 +80,46 @@ function parseCSV(t) {
   }
   row.push(cell); rows.push(row); return rows;
 }
+function rankOrder(m) {
+  const i = ["high commander", "elite officer", "soldier"].indexOf(m.rank.toLowerCase());
+  return i < 0 ? 3 : i;
+}
+function wreath(gold) {
+  const [light, dark] = gold ? ["#ffe39a", "#c9952f"] : ["#eef2fb", "#98a5c0"];
+  const count = gold ? 14 : 9;
+  const leaf = (x, y, angle, fill) => `<g transform="translate(${x} ${y}) rotate(${angle})"><path d="M0 0Q8 -7 19 0Q8 7 0 0Z" fill="${fill}"/>${gold ? '<path d="M2 0H15" stroke="#7a5510" stroke-width=".6"/>' : ""}</g>`;
+  let half = "", stem = "";
+  for (let i = 0; i <= count; i++) {
+    const t = (102 + i * 140 / count) * Math.PI / 180;
+    const x = 100 + 84 * Math.cos(t), y = 75 + 64 * Math.sin(t);
+    const dir = Math.atan2(64 * Math.cos(t), -84 * Math.sin(t)) * 180 / Math.PI;
+    stem += `${i ? "L" : "M"}${x} ${y}`;
+    half += leaf(x, y, dir - 36, light) + (i < count ? leaf(x, y, dir + 36, dark) : leaf(x, y, dir, light));
+    if (gold && i % 3 === 1) half += `<circle cx="${x + 5}" cy="${y - 3}" r="2.6" fill="#fff3c4"/>`;
+  }
+  half = `<path d="${stem}" fill="none" stroke="${dark}" stroke-width="1.8"/>` + half;
+  const ribbon = gold ? `<path d="M100 138L84 149L90 139ZM100 138L116 149L110 139Z" fill="${dark}"/><circle cx="100" cy="138" r="4.5" fill="${light}"/>` : "";
+  return `<svg viewBox="0 0 200 152" aria-hidden="true">${half}<g transform="translate(200 0) scale(-1 1)">${half}</g>${ribbon}</svg>`;
+}
 function draw() {
   const q = $("q").value.toLowerCase(), c = $("cls").value;
   const list = members.filter(m => m.name.toLowerCase().includes(q) && (!c || m.cls === c))
-    .sort((a, b) => $("sort").value === "cp" ? b.cp - a.cp : a.name.localeCompare(b.name));
+    .sort((a, b) => {
+      const by = $("sort").value;
+      if (by === "name") return a.name.localeCompare(b.name);
+      return (by === "rank" ? rankOrder(a) - rankOrder(b) : 0) || b.cp - a.cp;
+    });
   $("rows").replaceChildren(...list.map(m => {
     const card = el("article"), cp = el("strong", m.cp.toLocaleString() + " "), links = el("div");
     card.style.setProperty("--c", COLORS[CLASSES.indexOf(m.cls)] || "");
     cp.append(el("small", "combat power"));
     if (m.ql.startsWith("https://")) links.append(link("QuestLog", m.ql));
     if (m.kisk.startsWith("https://")) links.append(link("Kisk", m.kisk));
-    card.append(el("h3", m.name), el("p", [m.cls, m.rank].filter(Boolean).join(", ")), cp, links);
+    const crest = el("div"), tier = ["high", "elite"][rankOrder(m)];
+    crest.className = "crest";
+    if (tier) { card.className = tier; crest.innerHTML = wreath(tier === "high"); }
+    crest.append(el("p", m.rank), el("h3", m.name));
+    card.append(crest, el("p", m.cls), cp, links);
     return card;
   }));
 }
