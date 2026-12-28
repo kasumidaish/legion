@@ -41,8 +41,18 @@ article strong small{display:block}
 .growth{font-size:.85rem;margin:0 0 8px}
 #fame a,#guides a,#useful a{display:block;width:fit-content;margin-bottom:6px}
 article .emblem{z-index:1;left:10px;top:10px;width:38px;height:38px;transform:none;opacity:.95}
-.portrait{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:top;opacity:.55;border-radius:inherit;-webkit-mask-image:linear-gradient(#000 45%,#0003);mask-image:linear-gradient(#000 45%,#0003)}
 article{text-shadow:0 1px 3px #000,0 0 8px #000a}
+.crest{width:100%;max-width:240px;height:auto;aspect-ratio:200/152;margin:14px auto 6px}
+.crest .portrait{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:54%;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--c,var(--line));background:var(--bg)}
+.crest .initial{display:flex;align-items:center;justify-content:center;font:2.2rem Marcellus,serif;color:var(--mute)}
+.rankline{font-size:.85rem}.high .rankline{color:#f3c766;font-weight:600}.elite .rankline{color:#dbe3f3;font-weight:600}.soldier .rankline{color:#e0a070}
+article h3{line-height:1.25}
+.portrait-box{margin:-18px -18px 0;aspect-ratio:4/5;border-radius:0 24px 0 0;overflow:hidden;background:var(--bg)}
+.portrait-box .portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.portrait-box .initial{display:flex;align-items:center;justify-content:center;height:100%;font:5rem Marcellus,serif;color:var(--mute)}
+.crest{aspect-ratio:auto;height:150px;margin:8px auto 4px}
+.crest p,.crest h3{position:relative;max-width:68%}
+article .emblem{filter:drop-shadow(0 0 4px #000)}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Hall of Fame</h2>
@@ -193,8 +203,14 @@ function draw() {
     const crest = el("div"), tier = ["high", "elite", "soldier"][rankOrder(m)];
     crest.className = "crest";
     if (tier) { card.className = tier; crest.innerHTML = wreath(rankOrder(m)); }
-    crest.append(el("p", m.rank), el("h3", m.name));
-    card.append(crest, el("p", m.cls), abyssBadge(m), cp, weekly(m.growth, "combat power"), weekly(m.climbed, "Abyss ranks"), links);
+    const box = el("div"), initial = el("div", m.name.charAt(0).toUpperCase());
+    box.className = "portrait-box";
+    initial.className = "initial";
+    box.append(initial);
+    const rankLine = el("p", m.rank);
+    rankLine.className = "rankline";
+    crest.append(rankLine, el("h3", m.name));
+    card.append(box, crest, el("p", m.cls), abyssBadge(m), cp, weekly(m.growth, "combat power"), weekly(m.climbed, "Abyss ranks"), links);
     card.insertAdjacentHTML("afterbegin", emblem(m.cls));
     if (CLASSES.includes(m.cls)) {
       // Uses your own image (for example cleric.png) if you've uploaded one
@@ -207,10 +223,9 @@ function draw() {
     }
     if (/^(https:\/\/\S+|[^:\/]+\.(png|jpe?g|webp))$/i.test(m.picture)) {
       const picture = el("img");
-      picture.className = "portrait"; picture.alt = ""; picture.loading = "lazy";
-      picture.onerror = () => picture.remove();
+      picture.className = "portrait"; picture.alt = "";
+      picture.onload = () => initial.replaceWith(picture);
       picture.src = m.picture;
-      card.append(picture);
     }
     return card;
   }));
