@@ -39,11 +39,13 @@ article strong small{display:block}
 .abyss{display:inline-block;margin:6px 0;padding:2px 12px;border:1px solid;border-radius:20px;font-size:.85rem;font-weight:600}
 .abyss.top{color:#ff8a8a;box-shadow:0 0 10px #ff8a8a88}.abyss.officer{color:#c9a4ff}.abyss.grunt{color:#8fc7ff}.abyss.trainee{color:var(--mute)}
 .growth{font-size:.85rem;margin:0 0 8px}
-#guides a{display:block;width:fit-content;margin-bottom:6px}
+#guides a,#useful a{display:block;width:fit-content;margin-bottom:6px}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Guides</h2>
 <div id="guides"></div>
+<h2>Useful links</h2>
+<div id="useful"></div>
 <h2>Classes</h2>
 <div id="summary"></div>
 <h2>Members</h2>
@@ -62,6 +64,11 @@ const CONFIG = {
     ["Join our Discord", "https://discord.gg/E85vfksDe"]
     // To add raid signups, put a comma after the line above, then add:
     // ["Raid signups", "your Discord channel link"]
+  ],
+  usefulLinks: [
+    ["Arcana Optimizer", "https://aion2lab.dev/arcana-optimizer"],
+    ["Kisk", "https://kisk.app/"],
+    ["QuestLog", "https://questlog.gg/aion-2/en/armory?region=naw"]
   ],
   guides: [   // add one line per guide
     ["Cleric guide (PDF)", "https://drive.google.com/file/d/1hDiHKshnmuQVLe6C_tVBWHTZGQ-hSGgn/view?usp=sharing"],
@@ -197,6 +204,7 @@ async function load() {
   document.title = $("name").textContent = CONFIG.legionName;
   CONFIG.links.forEach(l => $("links").append(link(...l)));
   CONFIG.guides.forEach(g => $("guides").append(link(...g)));
+  CONFIG.usefulLinks.forEach(u => $("useful").append(link(...u)));
   CLASSES.forEach(c => $("cls").append(el("option", c)));
   let text = SAMPLE, note = "Showing example members. Add your sheet link to see your roster. ";
   if (CONFIG.sheetCsvUrl) try {
