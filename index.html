@@ -36,6 +36,8 @@ article.soldier{box-shadow:0 0 0 1px #9a5f38}.soldier .crest p{color:#e0a070}
 #summary div{background:var(--card);border-left:4px solid var(--c);border-radius:8px;padding:10px 14px}
 #summary b{display:block;font:400 1.3rem Marcellus,serif}#summary span{color:var(--mute);font-size:.9rem}
 article strong small{display:block}
+.abyss{display:inline-block;margin:6px 0;padding:2px 12px;border:1px solid;border-radius:20px;font-size:.85rem;font-weight:600}
+.abyss.top{color:#ff8a8a;box-shadow:0 0 10px #ff8a8a88}.abyss.officer{color:#c9a4ff}.abyss.grunt{color:#8fc7ff}.abyss.trainee{color:var(--mute)}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Guides</h2>
@@ -45,7 +47,7 @@ article strong small{display:block}
 <h2>Members</h2>
 <input id="q" placeholder="Search name" aria-label="Search name">
 <select id="cls" aria-label="Class"><option value="">All classes</option></select>
-<select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="rank">Rank</option><option value="name">Name</option></select>
+<select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="rank">Rank</option><option value="abyss">Abyss rank</option><option value="name">Name</option></select>
 <div id="rows"></div>
 <p>Data from <a href="https://kisk.app" target="_blank" rel="noopener">kisk.app</a></p>
 </main>
@@ -107,6 +109,23 @@ const EMBLEMS = {
 function emblem(cls) {
   return EMBLEMS[cls] ? `<svg class="emblem" viewBox="0 0 24 24" aria-hidden="true"><path d="${EMBLEMS[cls]}"/></svg>` : "";
 }
+// Abyss ranks, highest first
+const ABYSS = ["Supreme Commander", "Commander", "Marshal", "General",
+  ...[5, 4, 3, 2, 1].map(n => n + "-Star Officer"),
+  ...["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth"].map(n => n + "-Class Soldier"),
+  "Trainee"];
+const plain = t => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+function abyssOrder(m) {
+  const i = ABYSS.findIndex(r => plain(r) === plain(m.abyss));
+  return i < 0 ? ABYSS.length : i;
+}
+function abyssBadge(m) {
+  const i = abyssOrder(m);
+  if (i === ABYSS.length) return "";
+  const badge = el("span", (i >= 4 && i <= 8 ? "★".repeat(9 - i) + " " : "") + ABYSS[i]);
+  badge.className = "abyss " + (i < 4 ? "top" : i < 9 ? "officer" : i < 18 ? "grunt" : "trainee");
+  return badge;
+}
 function rankOrder(m) {
   const i = ["high commander", "elite officer", "soldier"].indexOf(m.rank.toLowerCase());
   return i < 0 ? 3 : i;
@@ -135,7 +154,8 @@ function draw() {
     .sort((a, b) => {
       const by = $("sort").value;
       if (by === "name") return a.name.localeCompare(b.name);
-      return (by === "rank" ? rankOrder(a) - rankOrder(b) : 0) || b.cp - a.cp;
+      const first = by === "rank" ? rankOrder(a) - rankOrder(b) : by === "abyss" ? abyssOrder(a) - abyssOrder(b) : 0;
+      return first || b.cp - a.cp;
     });
   $("rows").replaceChildren(...list.map(m => {
     const card = el("article"), cp = el("strong", m.cp.toLocaleString() + " "), links = el("div");
@@ -147,7 +167,7 @@ function draw() {
     crest.className = "crest";
     if (tier) { card.className = tier; crest.innerHTML = wreath(rankOrder(m)); }
     crest.append(el("p", m.rank), el("h3", m.name));
-    card.append(crest, el("p", m.cls), cp, links);
+    card.append(crest, el("p", m.cls), abyssBadge(m), cp, links);
     card.insertAdjacentHTML("afterbegin", emblem(m.cls));
     if (CLASSES.includes(m.cls)) {
       // Uses your own image (for example cleric.png) if you've uploaded one
@@ -171,9 +191,11 @@ async function load() {
     const r = await fetch(CONFIG.sheetCsvUrl); if (!r.ok) throw 0;
     text = await r.text(); note = "";
   } catch { $("stats").textContent = "Couldn’t load the roster. Check the sheet’s CSV link, then reload."; return; }
-  members = parseCSV(text).slice(1).filter(r => r[0] && r[0].trim()).map(r => {
+  const table = parseCSV(text);
+  const abyssColumn = table[0].findIndex(h => h.trim().toLowerCase() === "abyss rank");
+  members = table.slice(1).filter(r => r[0] && r[0].trim()).map(r => {
     const [name, rank = "", cls = "", cp = "", ql = "", kisk = ""] = r.map(s => s.trim());
-    return { name, rank, cls, cp: Number(cp.replace(/[^\d]/g, "")), ql, kisk };
+    return { name, rank, cls, cp: Number(cp.replace(/[^\d]/g, "")), ql, kisk, abyss: (r[abyssColumn] || "").trim() };
   });
   const avg = members.length ? Math.round(members.reduce((s, m) => s + m.cp, 0) / members.length) : 0;
   $("stats").textContent = `${note}${members.length} of 128 places filled. Average combat power: ${avg.toLocaleString()}.`;
