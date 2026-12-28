@@ -27,10 +27,20 @@ article{text-align:center}
 .crest p{font-size:.85rem}
 article.high{box-shadow:0 0 0 1px #f3c766,0 0 22px #f3c76666}.high .crest p{color:#f3c766;font-weight:600}
 article.elite{box-shadow:0 0 0 1px #c9d3e6,0 0 14px #c9d3e655}.elite .crest p{color:#dbe3f3;font-weight:600}
+article{position:relative;isolation:isolate}
+.emblem{position:absolute;z-index:-1;left:50%;top:50%;width:85%;height:85%;transform:translate(-50%,-50%);opacity:.14;fill:none;stroke:var(--c,#aab0dc);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+img.emblem{object-fit:contain}
+.emblem.hidden{display:none}
+article.soldier{box-shadow:0 0 0 1px #9a5f38}.soldier .crest p{color:#e0a070}
+#summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+#summary div{background:var(--card);border-left:4px solid var(--c);border-radius:8px;padding:10px 14px}
+#summary b{display:block;font:400 1.3rem Marcellus,serif}#summary span{color:var(--mute);font-size:.9rem}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Guides</h2>
 <div id="guides"></div>
+<h2>Classes</h2>
+<div id="summary"></div>
 <h2>Members</h2>
 <input id="q" placeholder="Search name" aria-label="Search name">
 <select id="cls" aria-label="Class"><option value="">All classes</option></select>
@@ -80,13 +90,29 @@ function parseCSV(t) {
   }
   row.push(cell); rows.push(row); return rows;
 }
+// Background emblem for each class (drawn on a 24 x 24 grid)
+const EMBLEMS = {
+  Templar: "M12 2L20 5V11C20 17 16 20 12 22C8 20 4 17 4 11V5ZM12 6V17M8 10H16",
+  Gladiator: "M12 1L15 5V16H9V5ZM6 16H18M12 16V21M10 22H14M12 5V13",
+  Assassin: "M4 3L7 4L17 15L15 17L4 6ZM20 3L17 4L7 15L9 17L20 6ZM13 19L19 13M5 13L11 19M16 16L20 20M8 16L4 20",
+  Ranger: "M7 2Q20 12 7 22M7 2V22M3 12H21M18 9L21 12L18 15M3 12L1 10M3 12L1 14",
+  Sorcerer: "M12 2C13 7 19 9 19 15A7 7 0 0 1 5 15C5 11 8 10 8 6C11 8 11 10 11 11C13 9 13 6 12 2ZM12 13Q16 18 12 20Q8 18 12 13",
+  Spiritmaster: "M12 3A6 6 0 1 1 6 9Q6 16 12 17Q17 18 15 22M12 7A2 2 0 1 1 12 11A2 2 0 1 1 12 7M3 15L4 17L6 18L4 19L3 21L2 19L0 18L2 17Z",
+  Cleric: "M10 3H14V9H20V13H14V22H10V13H4V9H10ZM5 4L7 6M19 4L17 6M5 18L7 16M19 18L17 16",
+  Chanter: "M8 22L15 8M15 2A4 4 0 1 1 15 10A4 4 0 1 1 15 2M15 5V7M3 6Q1 10 3 14M6 8Q5 10 6 12",
+  Brawler: "M6 11V6Q8 4 9.5 6V5Q11 3 12.5 5V5.5Q14 4 15.5 6V7Q17 5.5 18.5 8V14L15 18V22H8V18L5 14V11Q7 9 9 11V13H14"
+};
+function emblem(cls) {
+  return EMBLEMS[cls] ? `<svg class="emblem" viewBox="0 0 24 24" aria-hidden="true"><path d="${EMBLEMS[cls]}"/></svg>` : "";
+}
 function rankOrder(m) {
   const i = ["high commander", "elite officer", "soldier"].indexOf(m.rank.toLowerCase());
   return i < 0 ? 3 : i;
 }
-function wreath(gold) {
-  const [light, dark] = gold ? ["#ffe39a", "#c9952f"] : ["#eef2fb", "#98a5c0"];
-  const count = gold ? 14 : 9;
+function wreath(level) {
+  const gold = level === 0;
+  const [light, dark] = [["#ffe39a", "#c9952f"], ["#eef2fb", "#98a5c0"], ["#e0a070", "#9a5f38"]][level];
+  const count = [14, 9, 5][level];
   const leaf = (x, y, angle, fill) => `<g transform="translate(${x} ${y}) rotate(${angle})"><path d="M0 0Q8 -7 19 0Q8 7 0 0Z" fill="${fill}"/>${gold ? '<path d="M2 0H15" stroke="#7a5510" stroke-width=".6"/>' : ""}</g>`;
   let half = "", stem = "";
   for (let i = 0; i <= count; i++) {
@@ -115,11 +141,21 @@ function draw() {
     cp.append(el("small", "combat power"));
     if (m.ql.startsWith("https://")) links.append(link("QuestLog", m.ql));
     if (m.kisk.startsWith("https://")) links.append(link("Kisk", m.kisk));
-    const crest = el("div"), tier = ["high", "elite"][rankOrder(m)];
+    const crest = el("div"), tier = ["high", "elite", "soldier"][rankOrder(m)];
     crest.className = "crest";
-    if (tier) { card.className = tier; crest.innerHTML = wreath(tier === "high"); }
+    if (tier) { card.className = tier; crest.innerHTML = wreath(rankOrder(m)); }
     crest.append(el("p", m.rank), el("h3", m.name));
     card.append(crest, el("p", m.cls), cp, links);
+    card.insertAdjacentHTML("afterbegin", emblem(m.cls));
+    if (CLASSES.includes(m.cls)) {
+      // Uses your own image (for example cleric.png) if you've uploaded one
+      const img = el("img"), fallback = card.querySelector(".emblem");
+      img.className = "emblem hidden"; img.alt = "";
+      img.onload = () => { img.classList.remove("hidden"); if (fallback) fallback.remove(); };
+      img.onerror = () => img.remove();
+      img.src = m.cls.toLowerCase() + ".png";
+      card.prepend(img);
+    }
     return card;
   }));
 }
@@ -140,6 +176,14 @@ async function load() {
   const avg = members.length ? Math.round(members.reduce((s, m) => s + m.cp, 0) / members.length) : 0;
   $("stats").textContent = `${note}${members.length} of 128 places filled. Average combat power: ${avg.toLocaleString()}.`;
   for (let i = 0; i < 128; i++) { const s = el("i"); if (i < members.length) s.className = "on"; $("slots").append(s); }
+  $("summary").replaceChildren(...CLASSES.map((c, i) => {
+    const group = members.filter(m => m.cls === c), powers = group.map(m => m.cp).filter(Boolean);
+    const mean = powers.length ? Math.round(powers.reduce((a, b) => a + b, 0) / powers.length).toLocaleString() : "none yet";
+    const box = el("div");
+    box.style.setProperty("--c", COLORS[i]);
+    box.append(el("b", `${c}: ${group.length}`), el("span", `Average power: ${mean}`));
+    return box;
+  }));
   draw();
 }
 ["q","cls","sort"].forEach(id => $(id).addEventListener("input", draw));
