@@ -40,6 +40,9 @@ article strong small{display:block}
 .abyss.top{color:#ff8a8a;box-shadow:0 0 10px #ff8a8a88}.abyss.officer{color:#c9a4ff}.abyss.grunt{color:#8fc7ff}.abyss.trainee{color:var(--mute)}
 .growth{font-size:.85rem;margin:0 0 8px}
 #fame a,#guides a,#useful a{display:block;width:fit-content;margin-bottom:6px}
+article .emblem{z-index:1;left:10px;top:10px;width:38px;height:38px;transform:none;opacity:.95}
+.portrait{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:top;opacity:.55;border-radius:inherit;-webkit-mask-image:linear-gradient(#000 45%,#0003);mask-image:linear-gradient(#000 45%,#0003)}
+article{text-shadow:0 1px 3px #000,0 0 8px #000a}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Hall of Fame</h2>
@@ -202,6 +205,13 @@ function draw() {
       img.src = m.cls.toLowerCase() + ".png";
       card.prepend(img);
     }
+    if (/^(https:\/\/\S+|[^:\/]+\.(png|jpe?g|webp))$/i.test(m.picture)) {
+      const picture = el("img");
+      picture.className = "portrait"; picture.alt = ""; picture.loading = "lazy";
+      picture.onerror = () => picture.remove();
+      picture.src = m.picture;
+      card.append(picture);
+    }
     return card;
   }));
 }
@@ -220,10 +230,11 @@ async function load() {
   const table = parseCSV(text);
   const abyssColumn = table[0].findIndex(h => h.trim().toLowerCase() === "abyss rank");
   const column = title => table[0].findIndex(h => h.trim().toLowerCase() === title);
+  const pictureColumn = column("picture");
   const growthColumn = column("cp growth"), climbColumn = column("ranks climbed");
   members = table.slice(1).filter(r => r[0] && r[0].trim()).map(r => {
     const [name, rank = "", cls = "", cp = "", ql = "", kisk = ""] = r.map(s => s.trim());
-    return { name, rank, cls, cp: Number(cp.replace(/[^\d]/g, "")), ql, kisk, abyss: (r[abyssColumn] || "").trim(), growth: (r[growthColumn] || "").replace(/,/g, "").trim(), climbed: (r[climbColumn] || "").trim() };
+    return { name, rank, cls, cp: Number(cp.replace(/[^\d]/g, "")), ql, kisk, abyss: (r[abyssColumn] || "").trim(), picture: (r[pictureColumn] || "").trim(), growth: (r[growthColumn] || "").replace(/,/g, "").trim(), climbed: (r[climbColumn] || "").trim() };
   });
   const avg = members.length ? Math.round(members.reduce((s, m) => s + m.cp, 0) / members.length) : 0;
   $("stats").textContent = `${note}${members.length} of 128 places filled. Average combat power: ${avg.toLocaleString()}.`;
