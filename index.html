@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legion Roster</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1233;--card:#1b1f4b;--ink:#eef0ff;--mute:#aab0dc;--line:#363c7a;--gold:#f3c766;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+header{text-align:center;padding:64px 16px 40px;background:radial-gradient(ellipse at 50% 0,#8d7ae6 0,#3b3a8f 40%,var(--bg) 75%)}
+main{max-width:1040px;margin:auto;padding:0 16px 40px}
+h1,h2,h3{font-family:Marcellus,serif;font-weight:400;margin:0}h1{font-size:clamp(2.4rem,8vw,4.5rem)}h2{font-size:1.8rem;margin:36px 0 12px}
+nav a{display:inline-block;margin:20px 6px 0;padding:10px 20px;border:1px solid var(--gold);border-radius:30px;color:var(--gold);text-decoration:none;font-weight:600}
+nav a:first-child{background:var(--gold);color:#1b1640}
+a{color:var(--gold);margin-right:14px}
+#stats{color:var(--mute);text-align:center}
+#slots{display:grid;grid-template-columns:repeat(32,1fr);gap:4px}
+#slots i{aspect-ratio:1;background:var(--line);border-radius:50% 0}
+#slots i.on{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+input,select{font:inherit;padding:8px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;margin:0 8px 12px 0}
+#rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+article{background:var(--card);border-radius:4px 28px;padding:18px;border-top:4px solid var(--c,var(--line))}
+article h3{font-size:1.3rem;overflow-wrap:anywhere}article p{margin:2px 0;color:var(--mute)}
+article strong{display:block;font:400 2rem Marcellus,serif;margin:10px 0}article strong small{font:.9rem Figtree,sans-serif;color:var(--mute)}
+</style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
+<div id="slots"></div><p id="stats">Loading roster…</p>
+<h2>Guides</h2>
+<div id="guides"></div>
+<h2>Members</h2>
+<input id="q" placeholder="Search name" aria-label="Search name">
+<select id="cls" aria-label="Class"><option value="">All classes</option></select>
+<select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="name">Name</option></select>
+<div id="rows"></div>
+</main>
+<script>
+// ===== EDIT THIS PART =====
+const CONFIG = {
+  legionName: "Unholy",
+  sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSmiLmgdqaAnydZr1w0nUnjTdHxHW9Vp7tDnF95lPsV7GfyL_4YiNp3cXNmSWM1S2IWwOJNYmg1PIcA/pub?output=csv",   // paste the "Publish to web" CSV link here
+  links: [
+    ["Join our Discord", "https://discord.gg/E85vfksDe"]
+    // To add raid signups, put a comma after the line above, then add:
+    // ["Raid signups", "your Discord channel link"]
+  ],
+  guides: [   // add one line per guide
+    ["Cleric guide (PDF)", "https://drive.google.com/file/d/1hDiHKshnmuQVLe6C_tVBWHTZGQ-hSGgn/view?usp=sharing"]
+  ]
+};
+// ==========================
+const SAMPLE = `Name,Rank,Class,Combat Power,QuestLog,Kisk
+Example Templar,Member,Templar,0,,
+Example Gladiator,Member,Gladiator,0,,
+Example Assassin,Member,Assassin,0,,
+Example Ranger,Member,Ranger,0,,
+Example Sorcerer,Member,Sorcerer,0,,
+Example Spiritmaster,Member,Spiritmaster,0,,
+Example Cleric,Member,Cleric,0,,
+Example Chanter,Member,Chanter,0,,`;
+const CLASSES = ["Templar","Gladiator","Assassin","Ranger","Sorcerer","Spiritmaster","Cleric","Chanter","Brawler"];
+const COLORS = ["#6fa8ff","#ff7a6b","#c58bff","#7fd67f","#ff9d4d","#4fd6c4","#fff0a0","#f08cc0","#c9a27e"];
+const $ = id => document.getElementById(id);
+const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+const link = (text, url) => { const a = el("a", text); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; };
+let members = [];
+
+function parseCSV(t) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quoted) { if (c === '"') { if (t[i+1] === '"') { cell += c; i++; } else quoted = false; } else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  row.push(cell); rows.push(row); return rows;
+}
+function draw() {
+  const q = $("q").value.toLowerCase(), c = $("cls").value;
+  const list = members.filter(m => m.name.toLowerCase().includes(q) && (!c || m.cls === c))
+    .sort((a, b) => $("sort").value === "cp" ? b.cp - a.cp : a.name.localeCompare(b.name));
+  $("rows").replaceChildren(...list.map(m => {
+    const card = el("article"), cp = el("strong", m.cp.toLocaleString() + " "), links = el("div");
+    card.style.setProperty("--c", COLORS[CLASSES.indexOf(m.cls)] || "");
+    cp.append(el("small", "combat power"));
+    if (m.ql.startsWith("https://")) links.append(link("QuestLog", m.ql));
+    if (m.kisk.startsWith("https://")) links.append(link("Kisk", m.kisk));
+    card.append(el("h3", m.name), el("p", [m.cls, m.rank].filter(Boolean).join(", ")), cp, links);
+    return card;
+  }));
+}
+async function load() {
+  document.title = $("name").textContent = CONFIG.legionName;
+  CONFIG.links.forEach(l => $("links").append(link(...l)));
+  CONFIG.guides.forEach(g => $("guides").append(link(...g)));
+  CLASSES.forEach(c => $("cls").append(el("option", c)));
+  let text = SAMPLE, note = "Showing example members. Add your sheet link to see your roster. ";
+  if (CONFIG.sheetCsvUrl) try {
+    const r = await fetch(CONFIG.sheetCsvUrl); if (!r.ok) throw 0;
+    text = await r.text(); note = "";
+  } catch { $("stats").textContent = "Couldn’t load the roster. Check the sheet’s CSV link, then reload."; return; }
+  members = parseCSV(text).slice(1).filter(r => r[0] && r[0].trim()).map(r => {
+    const [name, rank = "", cls = "", cp = "", ql = "", kisk = ""] = r.map(s => s.trim());
+    return { name, rank, cls, cp: Number(cp.replace(/[^\d]/g, "")), ql, kisk };
+  });
+  const avg = members.length ? Math.round(members.reduce((s, m) => s + m.cp, 0) / members.length) : 0;
+  $("stats").textContent = `${note}${members.length} of 128 places filled. Average combat power: ${avg.toLocaleString()}.`;
+  for (let i = 0; i < 128; i++) { const s = el("i"); if (i < members.length) s.className = "on"; $("slots").append(s); }
+  draw();
+}
+["q","cls","sort"].forEach(id => $(id).addEventListener("input", draw));
+load();
+</script></body></html>
