@@ -53,6 +53,9 @@ article h3{line-height:1.25}
 .crest{aspect-ratio:auto;height:150px;margin:8px auto 4px}
 .crest p,.crest h3{position:relative;max-width:68%}
 article .emblem{filter:drop-shadow(0 0 4px #000)}
+#summary div{cursor:pointer}#summary div:hover,#summary div:focus-visible{outline:2px solid var(--c)}
+#summary div.active{outline:2px solid var(--c);box-shadow:0 0 14px var(--c)}
+#members{scroll-margin-top:12px}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Hall of Fame</h2>
@@ -63,7 +66,7 @@ article .emblem{filter:drop-shadow(0 0 4px #000)}
 <div id="useful"></div>
 <h2>Classes</h2>
 <div id="summary"></div>
-<h2>Members</h2>
+<h2 id="members">Members</h2>
 <input id="q" placeholder="Search name" aria-label="Search name">
 <select id="cls" aria-label="Class"><option value="">All classes</option></select>
 <select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="rank">Rank</option><option value="abyss">Abyss rank</option><option value="growth">Weekly growth</option><option value="name">Name</option></select>
@@ -184,6 +187,20 @@ function wreath(level) {
   const ribbon = gold ? `<path d="M100 138L84 149L90 139ZM100 138L116 149L110 139Z" fill="${dark}"/><circle cx="100" cy="138" r="4.5" fill="${light}"/>` : "";
   return `<svg viewBox="0 0 200 152" aria-hidden="true">${half}<g transform="translate(200 0) scale(-1 1)">${half}</g>${ribbon}</svg>`;
 }
+function markClass() {
+  document.querySelectorAll("#summary div").forEach(box => {
+    const on = box.dataset.cls === $("cls").value;
+    box.classList.toggle("active", on);
+    box.setAttribute("aria-pressed", on);
+  });
+}
+function pickClass(c) {
+  $("cls").value = $("cls").value === c ? "" : c; // click again to show everyone
+  $("q").value = "";
+  markClass();
+  draw();
+  if ($("cls").value) $("members").scrollIntoView({ behavior: "smooth" });
+}
 function draw() {
   const q = $("q").value.toLowerCase(), c = $("cls").value;
   const list = members.filter(m => m.name.toLowerCase().includes(q) && (!c || m.cls === c))
@@ -259,11 +276,15 @@ async function load() {
     const mean = powers.length ? Math.round(powers.reduce((a, b) => a + b, 0) / powers.length).toLocaleString() : "none yet";
     const box = el("div");
     box.style.setProperty("--c", COLORS[i]);
+    box.dataset.cls = c; box.tabIndex = 0; box.setAttribute("role", "button");
+    box.onclick = () => pickClass(c);
+    box.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickClass(c); } };
     box.append(el("b", `${c}: ${group.length}`), el("span", `Average power: ${mean}`));
     return box;
   }));
   draw();
 }
+$("cls").addEventListener("input", markClass);
 ["q","cls","sort"].forEach(id => $(id).addEventListener("input", draw));
 load();
 </script></body></html>
