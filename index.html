@@ -211,7 +211,9 @@ function raidCard(e) {
   const away = ["Tentative", "Late", "Bench", "Absence"], groups = {};
   e.signUps.forEach(s => {
     const group = away.includes(s.className) ? s.className : s.role || s.className || "Signed up";
-    (groups[group] = groups[group] || []).push(s.name);
+    // spec is the class picked on the sign-up; some have a number on the end
+    const cls = (s.spec || "").replace(/\d+$/, "");
+    (groups[group] = groups[group] || []).push(cls && cls !== group ? `${s.name} (${cls})` : s.name);
   });
   const going = e.signUps.filter(s => !away.includes(s.className)).length;
   head.append(el("span", `${when}. ${going} signed up.`));
