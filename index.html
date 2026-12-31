@@ -56,6 +56,10 @@ article .emblem{filter:drop-shadow(0 0 4px #000)}
 #summary div{cursor:pointer}#summary div:hover,#summary div:focus-visible{outline:2px solid var(--c)}
 #summary div.active{outline:2px solid var(--c);box-shadow:0 0 14px var(--c)}
 #members{scroll-margin-top:12px}
+#raids details{background:var(--card);border-left:4px solid var(--gold);border-radius:8px;padding:12px 16px;margin-bottom:10px}
+#raids summary{cursor:pointer;font:1.25rem Marcellus,serif}#raids summary span{display:block;font:.9rem Figtree,sans-serif;color:var(--mute)}
+#raids .desc{white-space:pre-line}.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.roles b{display:block;border-bottom:1px solid var(--line)}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
 <div id="slots"></div><p id="stats">Loading roster…</p>
 <h2>Hall of Fame</h2>
@@ -64,6 +68,7 @@ article .emblem{filter:drop-shadow(0 0 4px #000)}
 <div id="guides"></div>
 <h2>Useful links</h2>
 <div id="useful"></div>
+<section id="raidSection" hidden><h2>Upcoming raids</h2><div id="raids"></div></section>
 <h2>Classes</h2>
 <div id="summary"></div>
 <h2 id="members">Members</h2>
@@ -78,10 +83,10 @@ article .emblem{filter:drop-shadow(0 0 4px #000)}
 const CONFIG = {
   legionName: "Unholy",
   sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSmiLmgdqaAnydZr1w0nUnjTdHxHW9Vp7tDnF95lPsV7GfyL_4YiNp3cXNmSWM1S2IWwOJNYmg1PIcA/pub?output=csv",   // paste the "Publish to web" CSV link here
+  raidsUrl: "https://script.google.com/macros/s/AKfycby4fdrUrIMe_KUbxvQYswORVFLKPi30Bx42XPUC1z6J0SuQexngtijRpTDp0oU5tCfA/exec",   // paste your Apps Script web app link (ends in /exec) here
   links: [
-    ["Join our Discord", "https://discord.gg/E85vfksDe"]
-    // To add raid signups, put a comma after the line above, then add:
-    // ["Raid signups", "your Discord channel link"]
+    ["Join our Discord", "https://discord.gg/E85vfksDe"],
+    ["Raid sign-ups", "https://raid-helper.xyz/upcoming/"]
   ],
   hallOfFame: [
     ["First Legion clear: Ludra (Normal)", "ludra-normal.jpg"]
@@ -187,6 +192,40 @@ function wreath(level) {
   const ribbon = gold ? `<path d="M100 138L84 149L90 139ZM100 138L116 149L110 139Z" fill="${dark}"/><circle cx="100" cy="138" r="4.5" fill="${light}"/>` : "";
   return `<svg viewBox="0 0 200 152" aria-hidden="true">${half}<g transform="translate(200 0) scale(-1 1)">${half}</g>${ribbon}</svg>`;
 }
+async function loadRaids() {
+  if (!CONFIG.raidsUrl) return;
+  $("raidSection").hidden = false;
+  try {
+    const r = await fetch(CONFIG.raidsUrl); if (!r.ok) throw 0;
+    const events = (await r.json())
+      .filter(e => e.start * 1000 > Date.now() - 3600000);
+    const open = new Set([...document.querySelectorAll("#raids details[open] summary")].map(s => s.textContent.split(".")[0]));
+    $("raids").replaceChildren(...events.map(raidCard));
+    document.querySelectorAll("#raids details").forEach(d => d.open = open.has(d.querySelector("summary").textContent.split(".")[0]));
+    if (!events.length) $("raids").append(el("p", "No upcoming raids posted."));
+  } catch { $("raids").replaceChildren(el("p", "Couldn’t load raids. Try reloading.")); }
+}
+function raidCard(e) {
+  const card = el("details"), head = el("summary", e.title), roles = el("div");
+  const when = new Date(e.start * 1000).toLocaleString([], { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const away = ["Tentative", "Late", "Bench", "Absence"], groups = {};
+  e.signUps.forEach(s => {
+    const group = away.includes(s.className) ? s.className : s.role || s.className || "Signed up";
+    (groups[group] = groups[group] || []).push(s.name);
+  });
+  const going = e.signUps.filter(s => !away.includes(s.className)).length;
+  head.append(el("span", `${when}. ${going} signed up.`));
+  roles.className = "roles";
+  Object.entries(groups).sort((a, b) => away.indexOf(a[0]) - away.indexOf(b[0])).forEach(([group, names]) => {
+    const box = el("div");
+    box.append(el("b", `${group} (${names.length})`), ...names.map(n => el("div", n)));
+    roles.append(box);
+  });
+  const desc = el("p", e.description || "");
+  desc.className = "desc";
+  card.append(head, el("p", e.leader ? "Leader: " + e.leader : ""), desc, roles);
+  return card;
+}
 function markClass() {
   document.querySelectorAll("#summary div").forEach(box => {
     const on = box.dataset.cls === $("cls").value;
@@ -287,4 +326,6 @@ async function load() {
 $("cls").addEventListener("input", markClass);
 ["q","cls","sort"].forEach(id => $(id).addEventListener("input", draw));
 load();
+loadRaids();
+setInterval(loadRaids, 60 * 1000);
 </script></body></html>
