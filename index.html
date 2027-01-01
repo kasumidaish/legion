@@ -82,6 +82,7 @@ h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
 #boards li{padding:3px 0}#boards li b{float:right;color:#7fd67f}
 #join button{font:1.3rem 'Pirata One',serif;padding:8px 28px;background:#a3244a;color:#fff;border:1px solid var(--gold);border-radius:8px;cursor:pointer}
 #jEvent{max-width:100%}
+.roles small{display:block;color:var(--mute);padding-left:1.4em}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav><div id="tabs"><a href="#home">Home</a><a href="#roster">Roster</a><a href="#raids">Raids</a><a href="#guides">Guides</a><a href="#fame">Hall of Fame</a></div></header><main>
 <div class="page" id="page-home" hidden>
 <div id="slots"></div><p id="stats">Loading roster…</p>
@@ -306,18 +307,21 @@ function raidCard(e) {
   const card = el("details"), head = el("summary", e.title), roles = el("div");
   const when = new Date(e.start * 1000).toLocaleString([], { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const away = ["Tentative", "Late", "Bench", "Absence"], groups = {};
-  e.signUps.forEach(s => {
+  // Number everyone by sign-up time, Discord and website together
+  [...e.signUps].sort((a, b) => (a.time || Infinity) - (b.time || Infinity)).forEach((s, index) => {
     const group = away.includes(s.className) ? s.className : s.role || s.className || "Signed up";
     // spec is the class picked on the sign-up; some have a number on the end
     const cls = (s.spec || "").replace(/\d+$/, "");
-    (groups[group] = groups[group] || []).push(cls && cls !== group ? `${s.name} (${cls})` : s.name);
+    const line = el("div", `${index + 1}. ${cls && cls !== group ? `${s.name} (${cls})` : s.name}`);
+    if (s.time) line.append(el("small", new Date(s.time * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })));
+    (groups[group] = groups[group] || []).push(line);
   });
   const going = e.signUps.filter(s => !away.includes(s.className)).length;
   head.append(el("span", `${when}. ${going} signed up.`));
   roles.className = "roles";
   Object.entries(groups).sort((a, b) => away.indexOf(a[0]) - away.indexOf(b[0])).forEach(([group, names]) => {
     const box = el("div");
-    box.append(el("b", `${group} (${names.length})`), ...names.map(n => el("div", n)));
+    box.append(el("b", `${group} (${names.length})`), ...names);
     roles.append(box);
   });
   const desc = el("p", e.description || "");
