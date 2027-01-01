@@ -72,6 +72,9 @@ h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
 #tiles a{margin:0;padding:28px 16px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:4px 28px;text-decoration:none;font:1.8rem 'Pirata One',serif}
 #viewer canvas{display:block;width:100%;height:auto;margin-bottom:12px;border-radius:4px;background:#fff}
 #viewer{max-width:850px;margin:auto}
+.signup{text-align:center;margin:36px 0 8px}
+.signup a{display:inline-block;margin:0;padding:16px 44px;font:clamp(1.8rem,6vw,2.6rem) 'Pirata One',serif;letter-spacing:.04em;color:#fff;background:#a3244a;border:2px solid var(--gold);border-radius:4px 28px;text-decoration:none;box-shadow:0 0 24px #e0335a99}
+.signup a:hover,.signup a:focus-visible{background:#c22c59;box-shadow:0 0 36px #e0335a}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav><div id="tabs"><a href="#home">Home</a><a href="#roster">Roster</a><a href="#raids">Raids</a><a href="#guides">Guides</a><a href="#fame">Hall of Fame</a></div></header><main>
 <div class="page" id="page-home" hidden>
 <div id="slots"></div><p id="stats">Loading roster…</p>
@@ -87,7 +90,7 @@ h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
 <div id="rows"></div>
 </div>
 <div class="page" id="page-raids" hidden>
-<p style="margin-top:28px"><a href="https://raid-helper.xyz/upcoming/" target="_blank" rel="noopener">Sign up on Raid-Helper</a></p>
+<p class="signup"><a href="https://raid-helper.xyz/upcoming/" target="_blank" rel="noopener">Sign up on Raid-Helper</a></p>
 <section id="raidSection" hidden><h2>Upcoming raids</h2><div id="raids"></div></section>
 </div>
 <div class="page" id="page-guides" hidden>
