@@ -70,6 +70,8 @@ h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
 .page[hidden]{display:none}
 #tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
 #tiles a{margin:0;padding:28px 16px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:4px 28px;text-decoration:none;font:1.8rem 'Pirata One',serif}
+#viewer canvas{display:block;width:100%;height:auto;margin-bottom:12px;border-radius:4px;background:#fff}
+#viewer{max-width:850px;margin:auto}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav><div id="tabs"><a href="#home">Home</a><a href="#roster">Roster</a><a href="#raids">Raids</a><a href="#guides">Guides</a><a href="#fame">Hall of Fame</a></div></header><main>
 <div class="page" id="page-home" hidden>
 <div id="slots"></div><p id="stats">Loading roster…</p>
@@ -94,12 +96,17 @@ h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
 <h2>Useful links</h2>
 <div id="useful"></div>
 </div>
+<div class="page" id="page-guide" hidden>
+<p style="margin-top:28px"><a href="#guides">← All guides</a><a id="download" download>Download PDF</a></p>
+<h2 id="guideTitle"></h2><div id="viewer"></div>
+</div>
 <div class="page" id="page-fame" hidden>
 <h2>Hall of Fame</h2>
 <div id="fame"></div>
 </div>
 <p>Data from <a href="https://kisk.app" target="_blank" rel="noopener">kisk.app</a></p>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 // ===== EDIT THIS PART =====
 const CONFIG = {
@@ -313,7 +320,10 @@ async function load() {
   document.title = $("name").textContent = CONFIG.legionName;
   CONFIG.links.forEach(l => $("links").append(link(...l)));
   CONFIG.hallOfFame.forEach(f => $("fame").append(link(...f)));
-  CONFIG.guides.forEach(g => $("guides").append(link(...g)));
+  CONFIG.guides.forEach(([title, file]) => {
+    const a = el("a", title); a.href = "#guide-" + file.replace(/\.pdf$/i, "");
+    $("guides").append(a);
+  });
   CONFIG.usefulLinks.forEach(u => $("useful").append(link(...u)));
   CLASSES.forEach(c => $("cls").append(el("option", c)));
   let text = SAMPLE, note = "Showing example members. Add your sheet link to see your roster. ";
@@ -348,10 +358,38 @@ async function load() {
 }
 $("cls").addEventListener("input", markClass);
 ["q","cls","sort"].forEach(id => $(id).addEventListener("input", draw));
+// Draws a guide's PDF pages onto the website itself (works on phones too)
+let shownGuide = "";
+async function showGuide(id) {
+  const guide = CONFIG.guides.find(g => g[1].replace(/\.pdf$/i, "") === id);
+  if (!guide || shownGuide === id) return;
+  shownGuide = id;
+  const [title, file] = guide, viewer = $("viewer");
+  $("guideTitle").textContent = title; $("download").href = file;
+  viewer.replaceChildren(el("p", "Loading guide…"));
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({ url: file, isEvalSupported: false }).promise;
+    if (shownGuide !== id) return;
+    viewer.replaceChildren();
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n), view = page.getViewport({ scale: 2 }), canvas = el("canvas");
+      if (shownGuide !== id) return;
+      canvas.width = view.width; canvas.height = view.height;
+      viewer.append(canvas);
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: view }).promise;
+    }
+  } catch {
+    shownGuide = "";
+    viewer.replaceChildren(el("p", `Couldn’t load ${file}. Check that it has been uploaded with exactly that name.`));
+  }
+}
 function showPage() {
-  const name = location.hash.slice(1), page = $("page-" + name) ? name : "home";
+  const name = location.hash.slice(1), isGuide = name.startsWith("guide-");
+  const page = isGuide ? "guide" : $("page-" + name) ? name : "home";
+  if (isGuide) showGuide(name.slice(6));
   document.querySelectorAll(".page").forEach(p => p.hidden = p.id !== "page-" + page);
-  document.querySelectorAll("#tabs a").forEach(a => a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll("#tabs a").forEach(a => a.getAttribute("href") === "#" + (page === "guide" ? "guides" : page) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", showPage);
