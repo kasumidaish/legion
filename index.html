@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Legion Roster</title>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1233;--card:#1b1f4b;--ink:#eef0ff;--mute:#aab0dc;--line:#363c7a;--gold:#f3c766;color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
-header{text-align:center;padding:64px 16px 40px;background:radial-gradient(ellipse at 50% 0,#8d7ae6 0,#3b3a8f 40%,var(--bg) 75%)}
+header{text-align:center;padding:64px 16px 40px;background:radial-gradient(ellipse at 50% 0,#a3244a 0,#3d1238 40%,var(--bg) 75%)}
 main{max-width:1040px;margin:auto;padding:0 16px 40px}
-h1,h2,h3{font-family:Marcellus,serif;font-weight:400;margin:0}h1{font-size:clamp(2.4rem,8vw,4.5rem)}h2{font-size:1.8rem;margin:36px 0 12px}
+h1,h2,h3{font-family:'Pirata One',serif;font-weight:400;margin:0}h1{font-size:clamp(2.4rem,8vw,4.5rem)}h2{font-size:1.8rem;margin:36px 0 12px}
 nav a{display:inline-block;margin:20px 6px 0;padding:10px 20px;border:1px solid var(--gold);border-radius:30px;color:var(--gold);text-decoration:none;font-weight:600}
 nav a:first-child{background:var(--gold);color:#1b1640}
 a{color:var(--gold);margin-right:14px}
@@ -19,7 +19,7 @@ input,select{font:inherit;padding:8px 12px;background:var(--card);color:var(--in
 #rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 article{background:var(--card);border-radius:4px 28px;padding:18px;border-top:4px solid var(--c,var(--line))}
 article h3{font-size:1.3rem;overflow-wrap:anywhere}article p{margin:2px 0;color:var(--mute)}
-article strong{display:block;font:400 2rem Marcellus,serif;margin:10px 0}article strong small{font:.9rem Figtree,sans-serif;color:var(--mute)}
+article strong{display:block;font:400 2rem 'Pirata One',serif;margin:10px 0}article strong small{font:.9rem Figtree,sans-serif;color:var(--mute)}
 article{text-align:center}
 .crest{position:relative;height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .crest svg{position:absolute;inset:0;width:100%;height:100%}
@@ -34,7 +34,7 @@ img.emblem{object-fit:contain}
 article.soldier{box-shadow:0 0 0 1px #9a5f38}.soldier .crest p{color:#e0a070}
 #summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 #summary div{background:var(--card);border-left:4px solid var(--c);border-radius:8px;padding:10px 14px}
-#summary b{display:block;font:400 1.3rem Marcellus,serif}#summary span{color:var(--mute);font-size:.9rem}
+#summary b{display:block;font:400 1.3rem 'Pirata One',serif}#summary span{color:var(--mute);font-size:.9rem}
 article strong small{display:block}
 .abyss{display:inline-block;margin:6px 0;padding:2px 12px;border:1px solid;border-radius:20px;font-size:.85rem;font-weight:600}
 .abyss.top{color:#ff8a8a;box-shadow:0 0 10px #ff8a8a88}.abyss.officer{color:#c9a4ff}.abyss.grunt{color:#8fc7ff}.abyss.trainee{color:var(--mute)}
@@ -44,12 +44,12 @@ article .emblem{z-index:1;left:10px;top:10px;width:38px;height:38px;transform:no
 article{text-shadow:0 1px 3px #000,0 0 8px #000a}
 .crest{width:100%;max-width:240px;height:auto;aspect-ratio:200/152;margin:14px auto 6px}
 .crest .portrait{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:54%;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--c,var(--line));background:var(--bg)}
-.crest .initial{display:flex;align-items:center;justify-content:center;font:2.2rem Marcellus,serif;color:var(--mute)}
+.crest .initial{display:flex;align-items:center;justify-content:center;font:2.2rem 'Pirata One',serif;color:var(--mute)}
 .rankline{font-size:.85rem}.high .rankline{color:#f3c766;font-weight:600}.elite .rankline{color:#dbe3f3;font-weight:600}.soldier .rankline{color:#e0a070}
 article h3{line-height:1.25}
 .portrait-box{margin:-18px -18px 0;aspect-ratio:4/5;border-radius:0 24px 0 0;overflow:hidden;background:var(--bg)}
 .portrait-box .portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
-.portrait-box .initial{display:flex;align-items:center;justify-content:center;height:100%;font:5rem Marcellus,serif;color:var(--mute)}
+.portrait-box .initial{display:flex;align-items:center;justify-content:center;height:100%;font:5rem 'Pirata One',serif;color:var(--mute)}
 .crest{aspect-ratio:auto;height:150px;margin:8px auto 4px}
 .crest p,.crest h3{position:relative;max-width:68%}
 article .emblem{filter:drop-shadow(0 0 4px #000)}
@@ -57,18 +57,25 @@ article .emblem{filter:drop-shadow(0 0 4px #000)}
 #summary div.active{outline:2px solid var(--c);box-shadow:0 0 14px var(--c)}
 #members{scroll-margin-top:12px}
 #raids details{background:var(--card);border-left:4px solid var(--gold);border-radius:8px;padding:12px 16px;margin-bottom:10px}
-#raids summary{cursor:pointer;font:1.25rem Marcellus,serif}#raids summary span{display:block;font:.9rem Figtree,sans-serif;color:var(--mute)}
+#raids summary{cursor:pointer;font:1.25rem 'Pirata One',serif}#raids summary span{display:block;font:.9rem Figtree,sans-serif;color:var(--mute)}
 #raids .desc{white-space:pre-line}.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .roles b{display:block;border-bottom:1px solid var(--line)}
-</style></head><body><header><h1 id="name"></h1><nav id="links"></nav></header><main>
+#slots i,#slots i.on{aspect-ratio:1;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2025%27%3E%3Cg%20fill%3D%27%233a2f55%27%3E%3Cpath%20d%3D%27M5%209C1%207%201%203%204%200C4%204%206%205%209%206ZM19%209C23%207%2023%203%2020%200C20%204%2018%205%2015%206Z%27/%3E%3Cpath%20d%3D%27M12%2021C6%2016%203%2013%203%209.5C3%207%205%205.5%207.5%205.5C9.5%205.5%2011%206.5%2012%208C13%206.5%2014.5%205.5%2016.5%205.5C19%205.5%2021%207%2021%209.5C21%2013%2018%2016%2012%2021ZM17%2021L22%2017L21.500%2023Z%27/%3E%3C/g%3E%3Cpath%20d%3D%27M12%2020C12%2025%2017%2024.500%2019%2021%27%20fill%3D%27none%27%20stroke%3D%27%233a2f55%27%20stroke-width%3D%271.600%27/%3E%3C/svg%3E") center/contain no-repeat}
+#slots i.on{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2025%27%3E%3Cg%20fill%3D%27%23e0335a%27%3E%3Cpath%20d%3D%27M5%209C1%207%201%203%204%200C4%204%206%205%209%206ZM19%209C23%207%2023%203%2020%200C20%204%2018%205%2015%206Z%27/%3E%3Cpath%20d%3D%27M12%2021C6%2016%203%2013%203%209.5C3%207%205%205.5%207.5%205.5C9.5%205.5%2011%206.5%2012%208C13%206.5%2014.5%205.5%2016.5%205.5C19%205.5%2021%207%2021%209.5C21%2013%2018%2016%2012%2021ZM17%2021L22%2017L21.500%2023Z%27/%3E%3C/g%3E%3Cpath%20d%3D%27M12%2020C12%2025%2017%2024.500%2019%2021%27%20fill%3D%27none%27%20stroke%3D%27%23e0335a%27%20stroke-width%3D%271.600%27/%3E%3C/svg%3E");filter:drop-shadow(0 0 4px #e0335a99)}
+@media(max-width:600px){#slots{grid-template-columns:repeat(16,1fr)}}
+h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
+#tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;margin-top:24px}
+#tabs a{margin:0;color:var(--ink);text-decoration:none;font:1.35rem 'Pirata One',serif;border-bottom:2px solid transparent}
+#tabs a[aria-current]{color:var(--gold);border-color:#e0335a}
+.page[hidden]{display:none}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
+#tiles a{margin:0;padding:28px 16px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:4px 28px;text-decoration:none;font:1.8rem 'Pirata One',serif}
+</style></head><body><header><h1 id="name"></h1><nav id="links"></nav><div id="tabs"><a href="#home">Home</a><a href="#roster">Roster</a><a href="#raids">Raids</a><a href="#guides">Guides</a><a href="#fame">Hall of Fame</a></div></header><main>
+<div class="page" id="page-home" hidden>
 <div id="slots"></div><p id="stats">Loading roster…</p>
-<h2>Hall of Fame</h2>
-<div id="fame"></div>
-<h2>Guides</h2>
-<div id="guides"></div>
-<h2>Useful links</h2>
-<div id="useful"></div>
-<section id="raidSection" hidden><h2>Upcoming raids</h2><div id="raids"></div></section>
+<div id="tiles"><a href="#roster">Roster</a><a href="#raids">Raids</a><a href="#guides">Guides</a><a href="#fame">Hall of Fame</a></div>
+</div>
+<div class="page" id="page-roster" hidden>
 <h2>Classes</h2>
 <div id="summary"></div>
 <h2 id="members">Members</h2>
@@ -76,6 +83,20 @@ article .emblem{filter:drop-shadow(0 0 4px #000)}
 <select id="cls" aria-label="Class"><option value="">All classes</option></select>
 <select id="sort" aria-label="Sort"><option value="cp">Highest combat power</option><option value="rank">Rank</option><option value="abyss">Abyss rank</option><option value="growth">Weekly growth</option><option value="name">Name</option></select>
 <div id="rows"></div>
+</div>
+<div class="page" id="page-raids" hidden>
+<section id="raidSection" hidden><h2>Upcoming raids</h2><div id="raids"></div></section>
+</div>
+<div class="page" id="page-guides" hidden>
+<h2>Guides</h2>
+<div id="guides"></div>
+<h2>Useful links</h2>
+<div id="useful"></div>
+</div>
+<div class="page" id="page-fame" hidden>
+<h2>Hall of Fame</h2>
+<div id="fame"></div>
+</div>
 <p>Data from <a href="https://kisk.app" target="_blank" rel="noopener">kisk.app</a></p>
 </main>
 <script>
@@ -327,6 +348,14 @@ async function load() {
 }
 $("cls").addEventListener("input", markClass);
 ["q","cls","sort"].forEach(id => $(id).addEventListener("input", draw));
+function showPage() {
+  const name = location.hash.slice(1), page = $("page-" + name) ? name : "home";
+  document.querySelectorAll(".page").forEach(p => p.hidden = p.id !== "page-" + page);
+  document.querySelectorAll("#tabs a").forEach(a => a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", showPage);
+showPage();
 load();
 loadRaids();
 setInterval(loadRaids, 60 * 1000);
