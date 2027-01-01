@@ -75,9 +75,17 @@ h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
 .signup{text-align:center;margin:36px 0 8px}
 .signup a{display:inline-block;margin:0;padding:16px 44px;font:clamp(1.8rem,6vw,2.6rem) 'Pirata One',serif;letter-spacing:.04em;color:#fff;background:#a3244a;border:2px solid var(--gold);border-radius:4px 28px;text-decoration:none;box-shadow:0 0 24px #e0335a99}
 .signup a:hover,.signup a:focus-visible{background:#c22c59;box-shadow:0 0 36px #e0335a}
+#countdown{margin-top:24px;padding:20px;text-align:center;background:var(--card);border:1px solid #e0335a;border-radius:4px 28px}
+#countdown p{margin:4px 0}#countdown .time{font:clamp(2.2rem,8vw,3.6rem) 'Pirata One',serif;color:var(--gold)}
+#boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+#boards div{background:var(--card);border-radius:8px;padding:14px 18px}#boards h3{font-size:1.5rem}
+#boards li{padding:3px 0}#boards li b{float:right;color:#7fd67f}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav><div id="tabs"><a href="#home">Home</a><a href="#roster">Roster</a><a href="#raids">Raids</a><a href="#guides">Guides</a><a href="#fame">Hall of Fame</a></div></header><main>
 <div class="page" id="page-home" hidden>
 <div id="slots"></div><p id="stats">Loading roster…</p>
+<div id="countdown" hidden></div>
+<h2>This week’s climbers</h2>
+<div id="boards"></div>
 <div id="tiles"><a href="#roster">Roster</a><a href="#raids">Raids</a><a href="#guides">Guides</a><a href="#fame">Hall of Fame</a></div>
 </div>
 <div class="page" id="page-roster" hidden>
@@ -231,10 +239,38 @@ async function loadRaids() {
     const events = (await r.json())
       .filter(e => e.start * 1000 > Date.now() - 3600000);
     const open = new Set([...document.querySelectorAll("#raids details[open] summary")].map(s => s.textContent.split(".")[0]));
+    nextRaid = [...events].sort((a, b) => a.start - b.start)[0] || null;
+    drawCountdown();
     $("raids").replaceChildren(...events.map(raidCard));
     document.querySelectorAll("#raids details").forEach(d => d.open = open.has(d.querySelector("summary").textContent.split(".")[0]));
     if (!events.length) $("raids").append(el("p", "No upcoming raids posted."));
   } catch { $("raids").replaceChildren(el("p", "Couldn’t load raids. Try reloading.")); }
+}
+let nextRaid = null;
+function drawCountdown() {
+  const e = nextRaid, box = $("countdown");
+  box.hidden = !e;
+  if (!e) return;
+  const mins = Math.max(0, Math.ceil((e.start * 1000 - Date.now()) / 60000));
+  const time = mins ? `${Math.floor(mins / 1440)}d ${Math.floor(mins / 60) % 24}h ${mins % 60}m` : "Starting now";
+  const roles = {};
+  e.signUps.filter(s => !["Tentative", "Late", "Bench", "Absence"].includes(s.className))
+    .forEach(s => { const r = s.role || s.className || "Signed up"; roles[r] = (roles[r] || 0) + 1; });
+  const big = el("p", time), go = el("a", "View sign-ups");
+  big.className = "time"; go.href = "#raids";
+  box.replaceChildren(el("p", "Next raid"), el("h2", e.title), big,
+    el("p", new Date(e.start * 1000).toLocaleString([], { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })),
+    el("p", Object.entries(roles).map(([r, n]) => `${r}: ${n}`).join("  |  ") || "No sign-ups yet"), go);
+}
+setInterval(() => { if (nextRaid && nextRaid.start * 1000 < Date.now() - 3600000) nextRaid = null; drawCountdown(); }, 30000);
+function drawBoards() {
+  $("boards").replaceChildren(...[["Combat power gained", "growth"], ["Abyss ranks climbed", "climbed"]].map(([title, key]) => {
+    const box = el("div"), list = el("ol");
+    const top = members.filter(m => Number(m[key]) > 0).sort((a, b) => Number(b[key]) - Number(a[key])).slice(0, 5);
+    top.forEach(m => { const li = el("li", m.name); li.append(el("b", "▲ " + Number(m[key]).toLocaleString())); list.append(li); });
+    box.append(el("h3", title), top.length ? list : el("p", "No gains recorded yet this week."));
+    return box;
+  }));
 }
 function raidCard(e) {
   const card = el("details"), head = el("summary", e.title), roles = el("div");
@@ -346,6 +382,7 @@ async function load() {
   const avg = members.length ? Math.round(members.reduce((s, m) => s + m.cp, 0) / members.length) : 0;
   $("stats").textContent = `${note}${members.length} of 128 places filled. Average combat power: ${avg.toLocaleString()}.`;
   for (let i = 0; i < 128; i++) { const s = el("i"); if (i < members.length) s.className = "on"; $("slots").append(s); }
+  drawBoards();
   $("summary").replaceChildren(...CLASSES.map((c, i) => {
     const group = members.filter(m => m.cls === c), powers = group.map(m => m.cp).filter(Boolean);
     const mean = powers.length ? Math.round(powers.reduce((a, b) => a + b, 0) / powers.length).toLocaleString() : "none yet";
