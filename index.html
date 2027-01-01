@@ -80,6 +80,8 @@ h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
 #boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 #boards div{background:var(--card);border-radius:8px;padding:14px 18px}#boards h3{font-size:1.5rem}
 #boards li{padding:3px 0}#boards li b{float:right;color:#7fd67f}
+#join button{font:1.3rem 'Pirata One',serif;padding:8px 28px;background:#a3244a;color:#fff;border:1px solid var(--gold);border-radius:8px;cursor:pointer}
+#jEvent{max-width:100%}
 </style></head><body><header><h1 id="name"></h1><nav id="links"></nav><div id="tabs"><a href="#home">Home</a><a href="#roster">Roster</a><a href="#raids">Raids</a><a href="#guides">Guides</a><a href="#fame">Hall of Fame</a></div></header><main>
 <div class="page" id="page-home" hidden>
 <div id="slots"></div><p id="stats">Loading roster…</p>
@@ -99,7 +101,14 @@ h1{letter-spacing:.06em;text-shadow:0 0 18px #e0335a}h2{font-size:2.2rem}
 </div>
 <div class="page" id="page-raids" hidden>
 <p class="signup"><a href="https://raid-helper.xyz/upcoming/" target="_blank" rel="noopener">Sign up on Raid-Helper</a></p>
-<section id="raidSection" hidden><h2>Upcoming raids</h2><div id="raids"></div></section>
+<section id="raidSection" hidden><h2>Upcoming raids</h2><div id="raids"></div>
+<div id="join"><h2>Sign up without Discord</h2>
+<select id="jEvent" aria-label="Raid"></select>
+<input id="jName" maxlength="24" placeholder="Character name" aria-label="Character name">
+<select id="jClass" aria-label="Class"><option value="">Your class</option></select>
+<select id="jStatus" aria-label="Status"><option>Going</option><option>Tentative</option><option>Absence</option></select>
+<input id="jCode" type="password" placeholder="Legion code" aria-label="Legion code">
+<button id="jSend" type="button">Sign up</button><p id="jNote" role="status"></p></div></section>
 </div>
 <div class="page" id="page-guides" hidden>
 <h2>Guides</h2>
@@ -239,6 +248,7 @@ async function loadRaids() {
     const events = (await r.json())
       .filter(e => e.start * 1000 > Date.now() - 3600000);
     const open = new Set([...document.querySelectorAll("#raids details[open] summary")].map(s => s.textContent.split(".")[0]));
+    fillJoin(events);
     nextRaid = [...events].sort((a, b) => a.start - b.start)[0] || null;
     drawCountdown();
     $("raids").replaceChildren(...events.map(raidCard));
@@ -272,6 +282,26 @@ function drawBoards() {
     return box;
   }));
 }
+function fillJoin(events) {
+  const chosen = $("jEvent").value;
+  $("jEvent").replaceChildren(...events.filter(e => e.id).map(e => {
+    const o = el("option", `${e.title}, ${new Date(e.start * 1000).toLocaleDateString([], { month: "short", day: "numeric" })}`);
+    o.value = e.id; return o;
+  }));
+  if (events.some(e => e.id === chosen)) $("jEvent").value = chosen;
+}
+CLASSES.forEach(c => $("jClass").append(el("option", c)));
+$("jSend").addEventListener("click", async () => {
+  const data = { event: $("jEvent").value, name: $("jName").value.trim(), cls: $("jClass").value, status: $("jStatus").value, code: $("jCode").value };
+  if (!data.event || !data.name || !data.cls || !data.code) { $("jNote").textContent = "Fill in every box first."; return; }
+  $("jSend").disabled = true; $("jNote").textContent = "Saving…";
+  try {
+    const answer = await (await fetch(CONFIG.raidsUrl, { method: "POST", body: new URLSearchParams(data) })).json();
+    $("jNote").textContent = answer.message;
+    if (answer.ok) loadRaids();
+  } catch { $("jNote").textContent = "Couldn’t confirm your sign-up. Check the raid list before trying again."; }
+  $("jSend").disabled = false;
+});
 function raidCard(e) {
   const card = el("details"), head = el("summary", e.title), roles = el("div");
   const when = new Date(e.start * 1000).toLocaleString([], { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
